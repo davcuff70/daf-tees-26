@@ -1,0 +1,391 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Georgia, 'Times New Roman', Times;
+}
+
+body {
+  background: #f9fafb;
+  color: #111827;
+  line-height: 1.6;
+
+  background-image: url('images/Cherry Blossom Branch with Sky backdrop.png');
+    background-size: cover; /* This makes the image cover the whole area */
+    background-position: center; /* This centers the image */
+
+}
+
+/* Top Bar Navigation */
+header {
+  background: #111827;
+  color: #fff;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #fff;
+  text-decoration: none;
+}
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+nav a {
+  color: #e5e7eb;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+nav a:hover {
+  color: #38bdf8;
+}
+
+/* Brief Site Description */
+.hero {
+  text-align: center;
+  padding: 3.5rem 1.5rem;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.hero h1 {
+  font-size: 2.2rem;
+  margin-bottom: 0.75rem;
+}
+
+.hero p {
+  max-width: 600px;
+  margin: 0 auto;
+  color: #4b5563;
+  font-size: 1.1rem;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 2.5rem auto;
+  padding: 0 1.5rem;
+}
+
+h2 {
+  font-size: 1.6rem;
+  margin-bottom: 1.25rem;
+  border-left: 4px solid #111827;
+  padding-left: 0.75rem;
+}
+
+/* Product of the Month */
+.featured {
+  display: grid;
+  grid-template-columns: 240px 1fr; /* Image on left (240px), text on right */
+  gap: 2rem;
+  background: #fff;
+  padding: 1.5rem 2rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin: 0 auto 3rem auto;
+  align-items: center;
+  max-width: 300px; /*720px Trims excessive horizontal width */
+}
+
+.featured-img {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f9fafb;
+  border-radius: 10px;
+  padding: 0.75rem;
+}
+
+.featured-img img {
+  width: 100%;
+  height: auto; /* Prevents top/bottom truncation */
+  max-height: 240px;
+  object-fit: contain; /* Shows the entire t-shirt from collar to hem */
+  display: block;
+}
+
+/* Stacks image above text on mobile phones */
+@media (max-width: 640px) {
+  .featured {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 1.25rem;
+  }
+}
+
+.img-placeholder {
+  background: #e5e7eb;
+  height: 280px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-block;
+  background: #fef08a;
+  color: #854d0e;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+}
+
+.price {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0.75rem 0;
+}
+
+.btn {
+  display: inline-block;
+  background: #111827;
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+
+.btn:hover {
+  background: #374151;
+}
+
+/* Best Sellers Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  text-align: center;
+}
+
+.card .img-placeholder {
+  height: 200px;
+  margin-bottom: 1rem;
+}
+
+.card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0.25rem;
+}
+
+.card p {
+  color: #4b5563;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+/* Clickable Product Cards */
+.card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-link:hover .card {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+}
+
+.card .desc {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: #4b5563;
+  margin-bottom: 0.75rem;
+}
+
+.card .price-tag {
+  color: #111827;
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+/* Detailed Product Screen */
+.product-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2.5rem;
+  background: #fff;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  align-items: start;
+}
+
+.size-select {
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  margin: 0.75rem 0 1.25rem 0;
+  display: block;
+  min-width: 200px; width: auto;
+}
+/* Sizing Table inside Product Description */
+#product-desc table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+#product-desc th,
+#product-desc td {
+  border: 1px solid #d1d5db;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+#product-desc th {
+  background-color: #f3f4f6;
+  color: #111827;
+  font-weight: 600;
+}
+/* Main Image Container with Hover Zoom */
+.main-img-wrapper {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e5e7eb;
+  position: relative;
+  cursor: zoom-in;
+  margin-bottom: 0.75rem;
+}
+
+.main-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.2s ease-out;
+  transform-origin: center center;
+}
+
+/* 6-Box Thumbnail Grid */
+.thumbnail-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+}
+
+.thumb-box {
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
+  background: #f3f4f6;
+  padding: 0;
+  transition: border-color 0.2s, opacity 0.2s;
+}
+
+.thumb-box:hover {
+  opacity: 0.85;
+}
+
+.thumb-box.active {
+  border-color: #111827;
+}
+
+.thumb-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Colour Variant Buttons */
+.colour-options {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0 1.25rem 0;
+}
+
+.colour-btn {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.15s;
+}
+
+.colour-btn:hover {
+  border-color: #111827;
+}
+
+.colour-btn.active {
+  background: #111827;
+  color: #fff;
+  border-color: #111827;
+}
+
+.cart-icon{
+    position:relative;
+    cursor:pointer;
+    font-size:28px;
+    color:white;
+}
+
+#cart-count{
+    position:absolute;
+    top:-8px;
+    right:-10px;
+    width:20px;
+    height:20px;
+    background:#e63946;
+    color:white;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:12px;
+    font-weight:bold;
+}
+
+#cart-sidebar{
+    position:fixed;
+    top:0;
+    right:-400px;
+    width:400px;
+    height:100vh;
+    background:white;
+    transition:0.3s;
+    box-shadow:-5px 0 15px rgba(0,0,0,.2);
+}

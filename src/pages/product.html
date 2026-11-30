@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>T-Shirt Details | Your Brand</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo" href="index.html"><img src="images/Daftees logo tiny file.png" width='80px' height='80px'></a>
+    <nav>
+      <ul>
+        <li><a href="zodiac.html">Zodiac</a></li>
+        <li><a href="zombies.html">Zombies</a></li>
+        <li><a href="lgbt.html">LGBT</a></li>
+        <li><a href="random.html">Random</a></li>
+        <li><a href="others.html">Others</a></li>
+        <li><a href="shop.html">Shop All</a></li>
+        <li><a href="FAQs.html">FAQs</a></li>
+      </ul>
+    </nav>
+        <!-- Basket Icon -->
+        <div class="cart-icon">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span id="cart-count">0</span>
+        </div>
+
+  </header>
+
+  <main class="container">
+    <p style="margin-bottom: 1rem;">
+      <a id="back-link" href="index.html" style="color: #4b5563; text-decoration: none;">← Back to Shop</a>
+    </p>
+
+    <section class="product-detail" id="product-box">
+      <div>
+        <div class="main-img-wrapper" id="zoom-container">
+          <img id="product-img" src="" alt="T-Shirt Design" />
+        </div>
+        <div class="thumbnail-grid" id="thumbnail-grid"></div>
+      </div>
+
+      <div>
+        <span id="product-category" class="badge">LOADING...</span>
+        <h1 id="product-title" style="font-size: 2rem; margin-bottom: 0.5rem;">Loading T-Shirt...</h1>
+        <div id="product-price" class="price"></div>
+
+        <div id="colour-section" style="display: none;">
+          <label style="font-weight: 600;">Select Colour: <span id="selected-colour-name" style="font-weight: 400; color: #4b5563;"></span></label>
+          <div class="colour-options" id="colour-buttons"></div>
+        </div>
+
+        <label for="size" style="font-weight: 600;">Select Size:</label>
+        <select id="size" class="size-select">
+          <option value="">Loading sizes...</option>
+        </select>
+
+        <button id="buy-btn" class="btn" style="margin-bottom: 1.5rem;"
+          onclick="addToCart({
+          id: 1,
+          name: 'Classic Tee',
+          price: 25,
+          image: 'product-img'
+          })">Buy Now
+        </button>
+        <div id="product-desc" style="color: #4b5563;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="safe-render.js"></script>
+  <script>
+    const IMG_COLS = ["Image_URL", "mockup1", "mockup2", "mockup3", "mockup4", "mockup5"];
+    const SIZES = [
+      ["Size_S", "S", "Small (S)"], ["Size_M", "M", "Medium (M)"], ["Size_L", "L", "Large (L)"],
+      ["Size_XL", "XL", "Extra Large (XL)"], ["Size_2XL", "2XL", "2XL"], ["Size_3XL", "3XL", "3XL"]
+    ];
+
+    const rowId = new URLSearchParams(window.location.search).get("id");
+    let lockedUrl = "";
+
+    const getUrl = v => {
+      const url = Array.isArray(v) && v.length
+        ? v[0].url
+        : (typeof v === "string" && v.trim() ? v.trim() : "");
+      return SafeRender.safeURL(url);
+    };
+    const isTrue = v => v === true || String(v).trim().toLowerCase() === "true";
+
+    function renderGallery(urls, title) {
+      const main = document.getElementById("product-img");
+      const grid = document.getElementById("thumbnail-grid");
+      grid.innerHTML = "";
+      if (!urls.length) return;
+
+      lockedUrl = urls[0];
+      main.src = lockedUrl;
+      main.alt = title;
+
+      urls.forEach((url, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = i === 0 ? "thumb-box active" : "thumb-box";
+        const thumbnail = document.createElement("img");
+        thumbnail.src = url;
+        thumbnail.alt = `${title} view ${i + 1}`;
+        btn.appendChild(thumbnail);
+        btn.onmouseenter = () => { main.src = url; };
+        btn.onmouseleave = () => { main.src = lockedUrl; };
+        btn.onclick = () => {
+          lockedUrl = url;
+          main.src = url;
+          document.querySelectorAll(".thumb-box").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderSizes(row) {
+      const sel = document.getElementById("size");
+      const btn = document.getElementById("buy-btn");
+      const prev = sel.value;
+      sel.innerHTML = "";
+
+      SIZES.forEach(([col, val, label]) => {
+        if (isTrue(row[col])) {
+          const opt = new Option(label, val, false, val === prev);
+          sel.add(opt);
+        }
+      });
+
+      const inStock = sel.options.length > 0;
+      if (!inStock) sel.add(new Option("Out of Stock in This Colour", ""));
+      sel.disabled = !inStock;
+      btn.disabled = !inStock;
+      btn.style.opacity = inStock ? "1" : "0.5";
+      btn.textContent = inStock ? "Buy Now" : "Out of Stock";
+    }
+
+    function displayVariant(row, activeBtn) {
+      const title = row.Title || "Untitled Tee";
+      const cat = row.Category?.value || row.Category || "Collection";
+      const colour = row.Colour?.value || row.Colour || "";
+
+      document.title = `${title} | Your Brand`;
+      document.getElementById("product-title").textContent = title;
+      document.getElementById("product-price").textContent = `£${row.Price || "0.00"}`;
+      SafeRender.setSanitizedHTML(document.getElementById("product-desc"), row.Description || "");
+      document.getElementById("product-category").textContent = String(cat).toUpperCase();
+      if (colour) document.getElementById("selected-colour-name").textContent = colour;
+
+      document.querySelectorAll(".colour-btn").forEach(b => b.classList.remove("active"));
+      if (activeBtn) activeBtn.classList.add("active");
+
+      const back = document.getElementById("back-link");
+      const categoryPages = {
+        "gb style": "others.html",
+        lgbt: "lgbt.html",
+        random: "random.html",
+        zombies: "zombies.html",
+        zodiac: "Zodiac.html",
+      };
+      back.href = categoryPages[String(cat).trim().toLowerCase()] || "shop.html";
+      back.textContent = `← Back to ${cat} Collection`;
+
+      renderGallery(IMG_COLS.map(c => getUrl(row[c])).filter(Boolean), title);
+      renderSizes(row);
+    }
+
+    const zoomBox = document.getElementById("zoom-container");
+    const zoomImg = document.getElementById("product-img");
+    zoomBox.onmousemove = e => {
+      const r = zoomBox.getBoundingClientRect();
+      zoomImg.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+      zoomImg.style.transform = "scale(1.85)";
+    };
+    zoomBox.onmouseleave = () => { zoomImg.style.transformOrigin = "center"; zoomImg.style.transform = "scale(1)"; };
+
+    async function loadProduct() {
+      if (!rowId) {
+        document.getElementById("product-box").textContent = "No T-shirt selected.";
+        return;
+      }
+      try {
+        const res = await fetch("/api/products");
+        if (!res.ok) throw new Error(`Local API returned status ${res.status}`);
+        const data = await res.json();
+        const allRows = data.results || [];
+        const row = allRows.find(product => String(product.id) === rowId);
+        if (!row) throw new Error("The selected product could not be found.");
+        displayVariant(row, null);
+
+        const prodId = row["Printify product id"];
+        if (prodId) {
+          const variants = allRows.filter(v => {
+            const c = v.Colour?.value || v.Colour || "";
+            return String(v["Printify product id"] || "").trim() === String(prodId).trim()
+              && c !== "" && isNaN(Number(c));
+          });
+
+          if (variants.length > 0) {
+            document.getElementById("colour-section").style.display = "block";
+            const box = document.getElementById("colour-buttons");
+            box.innerHTML = "";
+            variants.forEach(v => {
+              const b = document.createElement("button");
+              b.type = "button";
+              b.className = v.id === row.id ? "colour-btn active" : "colour-btn";
+              b.textContent = v.Colour?.value || v.Colour;
+              b.onclick = () => displayVariant(v, b);
+              box.appendChild(b);
+            });
+          }
+        }
+
+      } catch (err) {
+        document.getElementById("product-box").textContent = `Error: ${err.message}`;
+      }
+    }
+
+    loadProduct();
+  </script>
+
+<!-- Slide-out Basket -->
+  <div id="cart-sidebar">
+    <button id="close-cart">&times;</button>
+    <h2>Your Bag</h2>
+    <div id="cart-items"></div>
+    <div class="cart-footer">
+       <h3>Total: £<span id="cart-total">0.00</span></h3>
+       <a href="basket.html">View Basket</a>
+    </div>
+  </div>
+  
+  <script src="js/cart.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop All Designs | Your Brand</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .filter-bar {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 2rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+    .filter-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: #374151;
+    }
+    .filter-group input,
+    .filter-group select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .reset-btn {
+      padding: 0.65rem 1rem;
+      background: #f3f4f6;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: #e5e7eb; }
+    .results-meta {
+      margin-bottom: 1rem;
+      color: #4b5563;
+      font-size: 0.95rem;
+    }
+    @media (max-width: 850px) {
+      .filter-bar { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .filter-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+  <link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+  <header>
+     <a href="index.html" class="logo" href="index.html"><img src="images/Daftees logo tiny file.png" width='80px' height='80px'></a>
+    <nav>
+      <ul>
+        <li><a href="zodiac.html">Zodiac</a></li>
+        <li><a href="zombies.html">Zombies</a></li>
+        <li><a href="lgbt.html">LGBT</a></li>
+        <li><a href="random.html">Random</a></li>
+        <li><a href="others.html">Others</a></li>
+        <li><a href="shop.html">Shop All</a></li>
+        <li><a href="FAQs.html">FAQs</a></li>
+      </ul>
+    </nav>
+    <div class="cart-icon">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span id="cart-count">0</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Search & Browse All Designs</h1>
+    <p>Filter our full collection by keyword, category, shirt colour, or available size.</p>
+  </section>
+
+  <main class="container">
+    <!-- Filter & Search Controls -->
+    <section class="filter-bar">
+      <div class="filter-group">
+        <label for="search-input">Search Designs</label>
+        <input type="text" id="search-input" placeholder="e.g. skull, zombie, pride..." />
+      </div>
+
+      <div class="filter-group">
+        <label for="filter-category">Category</label>
+        <select id="filter-category">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filter-colour">Colour</label>
+        <select id="filter-colour">
+          <option value="">All Colours</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filter-size">Size in Stock</label>
+        <select id="filter-size">
+          <option value="">Any Size</option>
+          <option value="Size_S">Small (S)</option>
+          <option value="Size_M">Medium (M)</option>
+          <option value="Size_L">Large (L)</option>
+          <option value="Size_XL">Extra Large (XL)</option>
+          <option value="Size_2XL">2XL</option>
+          <option value="Size_3XL">3XL</option>
+        </select>
+      </div>
+
+      <button type="button" id="reset-filters" class="reset-btn">Reset</button>
+    </section>
+
+    <div class="results-meta" id="results-count">Loading designs...</div>
+
+    <section class="grid" id="product-grid"></section>
+  </main>
+
+   <script src="safe-render.js"></script>
+   <script>
+    const SIZE_COLS = ["Size_S", "Size_M", "Size_L", "Size_XL", "Size_2XL", "Size_3XL"];
+
+    let allVariantRows = [];
+
+    const isTrue = v => v === true || String(v).trim().toLowerCase() === "true";
+
+    function getImgUrl(val) {
+      if (Array.isArray(val) && val.length > 0) return SafeRender.safeURL(val[0].url);
+      if (typeof val === "string" && val.trim() !== "") return SafeRender.safeURL(val);
+      return "";
+    }
+
+    function getPlainSnippet(htmlText, maxLength = 90) {
+      const clean = SafeRender.plainText(htmlText, true);
+      return clean.length > maxLength ? clean.substring(0, maxLength) + "..." : clean;
+    }
+
+    function populateDropdowns(rows) {
+      const catSelect = document.getElementById("filter-category");
+      const colSelect = document.getElementById("filter-colour");
+
+      const categories = new Set();
+      const colours = new Set();
+
+      rows.forEach(r => {
+        const cat = String(r.Category?.value || r.Category || "").trim();
+        const col = String(r.Colour?.value || r.Colour || "").trim();
+        if (cat) categories.add(cat);
+        if (col && isNaN(Number(col))) colours.add(col);
+      });
+
+      Array.from(categories).sort().forEach(cat => catSelect.add(new Option(cat, cat)));
+      Array.from(colours).sort().forEach(col => colSelect.add(new Option(col, col)));
+    }
+
+    function applyFilters() {
+      const query = document.getElementById("search-input").value.trim().toLowerCase();
+      const selectedCat = document.getElementById("filter-category").value;
+      const selectedCol = document.getElementById("filter-colour").value;
+      const selectedSize = document.getElementById("filter-size").value;
+
+      const matchingRows = allVariantRows.filter(row => {
+        const title = String(row.Title || "").toLowerCase();
+        const desc = getPlainSnippet(row.Description, 500).toLowerCase();
+        const cat = String(row.Category?.value || row.Category || "").trim();
+        const col = String(row.Colour?.value || row.Colour || "").trim();
+
+        if (query && !title.includes(query) && !desc.includes(query)) return false;
+        if (selectedCat && cat !== selectedCat) return false;
+        if (selectedCol && col !== selectedCol) return false;
+
+        if (selectedSize) {
+          if (!isTrue(row[selectedSize])) return false;
+        } else {
+          const anyInStock = SIZE_COLS.some(s => isTrue(row[s]));
+          if (!anyInStock) return false;
+        }
+        return true;
+      });
+
+      const groupedDesigns = new Map();
+      matchingRows.forEach(row => {
+        const key = row["Printify product id"] || row.Title || row.id;
+        if (!groupedDesigns.has(key)) {
+          groupedDesigns.set(key, { displayRow: row, count: 1 });
+        } else {
+          groupedDesigns.get(key).count += 1;
+        }
+      });
+
+      renderGrid(groupedDesigns, selectedCol);
+    }
+
+    function renderGrid(groupedDesigns, selectedCol) {
+      const grid = document.getElementById("product-grid");
+      const meta = document.getElementById("results-count");
+      grid.innerHTML = "";
+
+      const total = groupedDesigns.size;
+      meta.textContent = `Showing ${total} design${total === 1 ? "" : "s"}`;
+
+      if (total === 0) {
+        grid.innerHTML = "<p>No designs match your current filter combination. Try clearing one of your filters.</p>";
+        return;
+      }
+
+      groupedDesigns.forEach(({ displayRow, count }) => {
+        const title = displayRow.Title || "Untitled Tee";
+        const price = displayRow.Price || "0.00";
+        const imgUrl = getImgUrl(displayRow.Image_URL);
+        const snippet = getPlainSnippet(displayRow.Description);
+        const colourBadge = selectedCol
+          ? `Shown in ${selectedCol}`
+          : (count > 1 ? `${count} Colours Available` : (displayRow.Colour || ""));
+
+        const cardLink = document.createElement("a");
+        cardLink.href = `product.html?id=${encodeURIComponent(String(displayRow.id))}`;
+        cardLink.className = "card-link";
+
+        cardLink.innerHTML = `
+          <div class="card">
+            <div>
+              ${imgUrl
+                ? `<img src="${SafeRender.escapeHTML(imgUrl)}" alt="${SafeRender.escapeHTML(title)}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px; margin-bottom: 1rem; background: #e5e7eb;" />`
+                : `<div class="img-placeholder">[No Image]</div>`
+              }
+              <h3>${SafeRender.escapeHTML(title)}</h3>
+              ${colourBadge ? `<span class="badge" style="margin-bottom: 0.5rem;">${SafeRender.escapeHTML(colourBadge)}</span>` : ""}
+              <p class="desc">${SafeRender.escapeHTML(snippet)}</p>
+            </div>
+            <p class="price-tag">£${SafeRender.escapeHTML(price)}</p>
+          </div>
+        `;
+        grid.appendChild(cardLink);
+      });
+    }
+
+    async function initShop() {
+      const meta = document.getElementById("results-count");
+      const grid = document.getElementById("product-grid");
+
+      try {
+        const res = await fetch("/api/products");
+
+        if (!res.ok) throw new Error(`Local API returned status ${res.status}`);
+
+        const data = await res.json();
+        allVariantRows = data.results || [];
+        populateDropdowns(allVariantRows);
+        applyFilters();
+
+        document.getElementById("search-input").addEventListener("input", applyFilters);
+        document.getElementById("filter-category").addEventListener("change", applyFilters);
+        document.getElementById("filter-colour").addEventListener("change", applyFilters);
+        document.getElementById("filter-size").addEventListener("change", applyFilters);
+
+        document.getElementById("reset-filters").addEventListener("click", () => {
+          document.getElementById("search-input").value = "";
+          document.getElementById("filter-category").value = "";
+          document.getElementById("filter-colour").value = "";
+          document.getElementById("filter-size").value = "";
+          applyFilters();
+        });
+      } catch (err) {
+        meta.textContent = "";
+        grid.textContent = `Error loading catalogue: ${err.message}`;
+      }
+    }
+
+    initShop();
+  </script>
+
+<!-- Slide-out Basket -->
+  <div id="cart-sidebar">
+    <button id="close-cart">&times;</button>
+    <h2>Your Bag</h2>
+    <div id="cart-items"></div>
+    <div class="cart-footer">
+       <h3>Total: £<span id="cart-total">0.00</span></h3>
+       <a href="basket.html">View Basket</a>
+    </div>
+  </div>
+  
+  <script src="js/cart.js"></script>
+
+</body>
+</html>

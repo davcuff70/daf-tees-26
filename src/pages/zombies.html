@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zombie T-Shirts | Your Brand</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo" href="index.html"><img src="images/Daftees logo tiny file.png" width='80px' height='80px'></a>
+    <nav>
+      <ul>
+        <li><a href="zodiac.html">Zodiac</a></li>
+        <li><a href="zombies.html">Zombies</a></li>
+        <li><a href="lgbt.html">LGBT</a></li>
+        <li><a href="random.html">Random</a></li>
+        <li><a href="others.html">Others</a></li>
+        <li><a href="shop.html">Shop All</a></li>
+        <li><a href="FAQs.html">FAQs</a></li>
+      </ul>
+    </nav>
+    <div class="cart-icon">
+      <i class="fa-solid fa-bag-shopping"></i>
+      <span id="cart-count">0</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Zombie Collection</h1>
+    <p>Undead streetwear, horror parody prints, and apocalypse survival tees.</p>
+  </section>
+
+  <main class="container">
+    <h2>All Zombie Designs</h2>
+    <section class="grid" id="product-grid">
+      <p>Loading Zombie collection...</p>
+    </section>
+  </main>
+
+  <script src="safe-render.js"></script>
+  <script>
+    const PAGE_CATEGORY = "Zombies";
+
+    // Helper: Extracts a clean image URL from either a plain URL text column or File upload array
+    function getImgUrl(val) {
+      if (Array.isArray(val) && val.length > 0) return SafeRender.safeURL(val[0].url);
+      if (typeof val === "string" && val.trim() !== "") return SafeRender.safeURL(val);
+      return "";
+    }
+
+    // Helper: Strips HTML tags from Description to show a clean 1-line text preview on the card
+    function getPlainSnippet(htmlText, maxLength = 95) {
+      const clean = SafeRender.plainText(htmlText, true);
+      return clean.length > maxLength ? clean.substring(0, maxLength) + "..." : clean;
+    }
+
+    async function loadCategoryProducts() {
+      const grid = document.getElementById("product-grid");
+
+      try {
+        const response = await fetch("/api/products");
+
+        if (!response.ok) {
+          throw new Error(`Local API returned status ${response.status}`);
+        }
+
+        const data = await response.json();
+        const allRows = data.results || [];
+
+        // 1. Filter rows belonging to this page's category (case-insensitive)
+        const categoryRows = allRows.filter(row => {
+          const cat = row.Category?.value || row.Category || "";
+          return String(cat).trim().toLowerCase() === PAGE_CATEGORY.toLowerCase();
+        });
+
+        if (categoryRows.length === 0) {
+          grid.innerHTML = `<p>No ${PAGE_CATEGORY} designs found yet. Check back soon!</p>`;
+          return;
+        }
+
+        // 2. Group rows by Printify product id (or Title) so each T-shirt design appears only once
+        const uniqueDesigns = new Map();
+
+        categoryRows.forEach(row => {
+          const groupKey = row["Printify product id"] || row.Title || row.id;
+          if (!uniqueDesigns.has(groupKey)) {
+            uniqueDesigns.set(groupKey, {
+              mainRow: row,
+              colourCount: 1
+            });
+          } else {
+            uniqueDesigns.get(groupKey).colourCount += 1;
+          }
+        });
+
+        // 3. Build and render the clickable product cards
+        grid.innerHTML = "";
+
+        uniqueDesigns.forEach(({ mainRow, colourCount }) => {
+          const title = mainRow.Title || "Untitled Tee";
+          const price = mainRow.Price || "0.00";
+          const imgUrl = getImgUrl(mainRow.Image_URL);
+          const snippet = getPlainSnippet(mainRow.Description);
+          const colourLabel = colourCount > 1 ? `${colourCount} Colours Available` : (mainRow.Colour || "");
+
+          const cardLink = document.createElement("a");
+          cardLink.href = `product.html?id=${encodeURIComponent(String(mainRow.id))}`;
+          cardLink.className = "card-link";
+
+          cardLink.innerHTML = `
+            <div class="card">
+              <div>
+                ${imgUrl 
+                  ? `<img src="${SafeRender.escapeHTML(imgUrl)}" alt="${SafeRender.escapeHTML(title)}" style="width: 100%; height: 220px; object-fit: cover; border-radius: 8px; margin-bottom: 1rem; background: #e5e7eb;" />` 
+                  : `<div class="img-placeholder">[No Image]</div>`
+                }
+                <h3>${SafeRender.escapeHTML(title)}</h3>
+                ${colourLabel ? `<span class="badge" style="margin-bottom: 0.5rem;">${SafeRender.escapeHTML(colourLabel)}</span>` : ""}
+                <p class="desc">${SafeRender.escapeHTML(snippet)}</p>
+              </div>
+              <p class="price-tag">£${SafeRender.escapeHTML(price)}</p>
+            </div>
+          `;
+
+          grid.appendChild(cardLink);
+        });
+
+      } catch (error) {
+        grid.textContent = `Error loading products: ${error.message}`;
+        console.error(error);
+      }
+    }
+
+    loadCategoryProducts();
+  </script>
+
+<!-- Slide-out Basket -->
+  <div id="cart-sidebar">
+    <button id="close-cart">&times;</button>
+    <h2>Your Bag</h2>
+    <div id="cart-items"></div>
+    <div class="cart-footer">
+       <h3>Total: £<span id="cart-total">0.00</span></h3>
+       <a href="basket.html">View Basket</a>
+    </div>
+  </div>
+  
+  <script src="js/cart.js"></script>
+
+</body>
+</html>

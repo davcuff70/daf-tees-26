@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graphic Tees | Your Brand</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="logo" href="index.html"><img src="images/Daftees logo tiny file.png" width='80px' height='80px'></a>
+    <nav>
+      <ul>
+        <li><a href="zodiac.html">Zodiac</a></li>
+        <li><a href="zombies.html">Zombies</a></li>
+        <li><a href="lgbt.html">LGBT</a></li>
+        <li><a href="random.html">Random</a></li>
+        <li><a href="others.html">Others</a></li>
+        <li><a href="shop.html">Shop All</a></li>
+        <li><a href="FAQS.html">FAQs</a></li>
+      </ul>
+    </nav>
+    <!-- Basket Icon -->
+        <div class="cart-icon">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span id="cart-count">0</span>
+        </div>
+  </header>
+
+  <section class="hero">
+    <h1>Bold Designs. Everyday Comfort.</h1>
+    <p>Original graphic tees printed on demand and shipped straight to your door.</p>
+  </section>
+
+  <main class="container">
+    <!-- Product of the Month Spotlight -->
+    <section class="featured-banner" id="potm-section">
+      <div class="featured-img">
+        <div class="img-placeholder" style="height: 280px;">Loading Featured Tee...</div>
+      </div>
+      <div class="featured-content">
+        <span class="badge">PRODUCT OF THE MONTH</span>
+        <h2>Loading...</h2>
+        <p style="color: #4b5563; margin-bottom: 1rem;">Please wait while we load this month's spotlight design.</p>
+      </div>
+    </section>
+
+    <!-- Best Sellers Grid -->
+    <h2>Best Sellers</h2>
+    <section class="grid" id="bestsellers-grid">
+      <p>Loading Best Sellers...</p>
+    </section>
+  </main>
+
+  <script src="safe-render.js"></script>
+  <script>
+    function isRowActive(row) {
+      // Find any column starting with "active" (case-insensitive)
+      const activeKey = Object.keys(row).find(k => k.trim().toLowerCase().startsWith("active"));
+      if (!activeKey) return true;
+      const val = row[activeKey];
+      return val === true || String(val).trim().toLowerCase() === "true";
+    }
+
+    function getSlotText(row) {
+      const slotKey = Object.keys(row).find(k => k.trim().toLowerCase().includes("slot"));
+      const raw = slotKey ? row[slotKey] : "";
+      if (Array.isArray(raw) && raw.length > 0) return String(raw[0].value || raw[0]).trim().toLowerCase();
+      if (raw && typeof raw === "object") return String(raw.value || "").trim().toLowerCase();
+      return String(raw || "").trim().toLowerCase();
+    }
+
+    function getImgUrl(val) {
+      if (Array.isArray(val) && val.length > 0) return SafeRender.safeURL(val[0].url);
+      if (typeof val === "string" && val.trim() !== "") return SafeRender.safeURL(val);
+      return "";
+    }
+
+    function getPlainSnippet(htmlText, maxLength = 120) {
+      const clean = SafeRender.plainText(htmlText, true);
+      return clean.length > maxLength ? clean.substring(0, maxLength) + "..." : clean;
+    }
+
+    async function loadHomepage() {
+      const potmSection = document.getElementById("potm-section");
+      const bsGrid = document.getElementById("bestsellers-grid");
+
+      try {
+        const response = await fetch("/api/homepage");
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || `Local server returned status ${response.status}`);
+        }
+
+        const featuredRows = data.featured;
+        const allProductRows = data.products;
+
+        const productLookup = new Map();
+        allProductRows.forEach(row => {
+          const pid = String(row["Printify product id"] || row.Printify_Product_ID || "").trim();
+          if (!pid) return;
+          if (!productLookup.has(pid)) {
+            productLookup.set(pid, { mainRow: row, colourCount: 1 });
+          } else {
+            productLookup.get(pid).colourCount += 1;
+          }
+        });
+
+        const activeFeatured = featuredRows
+          .filter(r => isRowActive(r))
+          .sort((a, b) => (Number(a.Display_Order) || 999) - (Number(b.Display_Order) || 999));
+
+        // 1. Render Product of the Month
+        const potmEntry = activeFeatured.find(r => getSlotText(r).includes("month"));
+        const potmPid = potmEntry ? String(potmEntry.Printify_Product_ID || "").trim() : "";
+        const potmProduct = potmPid ? productLookup.get(potmPid) : null;
+
+        if (potmProduct) {
+          const { mainRow, colourCount } = potmProduct;
+          const title = mainRow.Title || "Untitled Tee";
+          const price = mainRow.Price || "0.00";
+          const imgUrl = getImgUrl(mainRow.Image_URL);
+          const snippet = getPlainSnippet(mainRow.Description, 180);
+
+          potmSection.innerHTML = `
+            <div class="featured-img">
+              ${imgUrl                                                                    
+                ? `<img src="${SafeRender.escapeHTML(imgUrl)}" alt="${SafeRender.escapeHTML(title)}" />`
+                : `<div class="img-placeholder" style="height: 180px;">[No Image]</div>`
+              }
+            </div>
+            <div class="featured-content">
+              <span class="badge">PRODUCT OF THE MONTH</span>
+              <h2>${SafeRender.escapeHTML(title)}</h2>
+              <p style="color: #4b5563; margin-bottom: 1rem;">${SafeRender.escapeHTML(snippet)} Available in ${colourCount} colour${colourCount === 1 ? "" : "s"}.</p>
+              <div class="price">£${SafeRender.escapeHTML(price)}</div>
+              <a href="product.html?id=${encodeURIComponent(String(mainRow.id))}" class="btn">Shop Now</a>
+            </div>
+          `;
+
+        } else {
+          potmSection.style.display = "none";
+        }
+
+        // 2. Render Best Sellers Grid
+        const bestSellerEntries = activeFeatured.filter(r => getSlotText(r).includes("best"));
+
+        bsGrid.innerHTML = "";
+        let renderedCount = 0;
+
+        bestSellerEntries.forEach(entry => {
+          const pid = String(entry.Printify_Product_ID || "").trim();
+          const match = productLookup.get(pid);
+          if (!match) return;
+
+          const { mainRow, colourCount } = match;
+          const title = mainRow.Title || "Untitled Tee";
+          const price = mainRow.Price || "0.00";
+          const imgUrl = getImgUrl(mainRow.Image_URL);
+          const snippet = getPlainSnippet(mainRow.Description, 95);
+          const colourLabel = colourCount > 1 ? `${colourCount} Colours Available` : (mainRow.Colour || "");
+
+          const cardLink = document.createElement("a");
+          cardLink.href = `product.html?id=${encodeURIComponent(String(mainRow.id))}`;
+          cardLink.className = "card-link";
+
+          cardLink.innerHTML = `
+            <div class="card">
+              <div>
+                ${imgUrl
+                  ? `<img src="${SafeRender.escapeHTML(imgUrl)}" alt="${SafeRender.escapeHTML(title)}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px; margin-bottom: 1rem; background: #e5e7eb;" />`
+                  : `<div class="img-placeholder">[No Image]</div>`
+                }
+                <h3>${SafeRender.escapeHTML(title)}</h3>
+                ${colourLabel ? `<span class="badge" style="margin-bottom: 0.5rem;">${SafeRender.escapeHTML(colourLabel)}</span>` : ""}
+                <p class="desc">${SafeRender.escapeHTML(snippet)}</p>
+              </div>
+              <p class="price-tag">£${SafeRender.escapeHTML(price)}</p>
+            </div>
+          `;
+
+          bsGrid.appendChild(cardLink);
+          renderedCount++;
+        });
+
+        if (renderedCount === 0) {
+          bsGrid.textContent = "No best sellers are currently configured.";
+        }
+
+      } catch (error) {
+        potmSection.style.display = "none";
+        bsGrid.textContent = `Error loading homepage: ${error.message}`;
+        console.error(error);
+      }
+    }
+
+    loadHomepage();
+</script>
+
+<!-- Slide-out Basket -->
+  <div id="cart-sidebar">
+    <button id="close-cart">&times;</button>
+    <h2>Your Bag</h2>
+    <div id="cart-items"></div>
+    <div class="cart-footer">
+       <h3>Total: £<span id="cart-total">0.00</span></h3>
+       <a href="basket.html">View Basket</a>
+    </div>
+  </div>
+  
+  <script src="js/cart.js"></script>
+
+</body>
+</html>
+
