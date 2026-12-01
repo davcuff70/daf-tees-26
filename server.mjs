@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "src");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "src/pages");
 const port = Number(process.env.PORT) || 4173;
 const tables = {
   featured: { id: "1320573", size: 100 },

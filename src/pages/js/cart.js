@@ -68,6 +68,9 @@ function addToCart(product) {
     saveCart();
     updateCartCount();
     displayCart();
+     // Automatically open basket
+    openCart();
+
 }
 
 // ===============================
@@ -103,15 +106,18 @@ function displayCart() {
 // ===============================
 
 function openCart() {
-    const sidebar = document.getElementById("cart-sidebar");
-    if (sidebar) {
-        sidebar.style.right = "0";
-    }
+    const sidebar = document.querySelector("#cart-sidebar");
+    const overlay = document.querySelector("#cart-overlay");
+    sidebar?.classList.add("open");
+    overlay?.classList.add("show");
 }
 
 function closeCart() {
-    const sidebar = document.getElementById("cart-sidebar");
-    if (sidebar) {
-        sidebar.style.right = "-400px";
-    }
+    const sidebar = document.querySelector("#cart-sidebar");
+    const overlay = document.querySelector("#cart-overlay");
+    sidebar?.classList.remove("open");
+    overlay?.classList.remove("show");
 }
+
+document.getElementById("cart-message").textContent =
+"✓ Added to your bag";

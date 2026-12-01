@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>T-Shirt Details | Your Brand</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="pages/style.css" />
   <link rel="stylesheet"
 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
@@ -228,16 +228,19 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
 <!-- Slide-out Basket -->
   <div id="cart-sidebar">
-    <button id="close-cart">&times;</button>
+    <button id="close-cart">Continue Shopping</button>
     <h2>Your Bag</h2>
     <div id="cart-items"></div>
     <div class="cart-footer">
-       <h3>Total: £<span id="cart-total">0.00</span></h3>
-       <a href="basket.html">View Basket</a>
+       <h3>Subtotal: £<span id="cart-total">0.00</span></h3>
+       <a href="basket.html">
+          Checkout
+       </a>
     </div>
   </div>
-  
-  <script src="js/cart.js"></script>
+  <p id="cart-message"></p>
+  <div id="cart-overlay"></div>
+  <script src="/pages/js/cart.js"></script>
 
 </body>
 </html>

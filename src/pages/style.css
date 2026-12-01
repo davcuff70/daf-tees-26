@@ -379,6 +379,10 @@ h2 {
     font-weight:bold;
 }
 
+#cart-sidebar.open {
+    right:0;
+}
+
 #cart-sidebar{
     position:fixed;
     top:0;
@@ -386,6 +390,20 @@ h2 {
     width:400px;
     height:100vh;
     background:white;
-    transition:0.3s;
-    box-shadow:-5px 0 15px rgba(0,0,0,.2);
+    transition:right 0.35s ease;
+    box-shadow:-5px 0 20px rgba(0,0,0,0.15);
+    z-index:1000;
+    padding:25px;
+}
+
+#cart-overlay {
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.4);
+    display:none;
+    z-index:900;
+}
+
+#cart-overlay.show {
+    display:block;
 }
