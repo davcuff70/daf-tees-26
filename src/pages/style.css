@@ -424,3 +424,20 @@ h2 {
     border-top:0px solid #ddd;
     background:white;
 }
+
+.quantity-controls{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin:10px 0;
+}
+
+.quantity-controls button{
+    width:30px;
+    height:30px;
+    cursor:pointer;
+}
+
+.cart-item button{
+    cursor:pointer;
+}

@@ -39,26 +39,37 @@ function saveCart() {
 }
 
 // ===============================
+// RENDER CART
+// ===============================
+
+function renderCart() {
+    updateCartCount();
+    displayCart();
+}
+// ===============================
 // UPDATE BAG NUMBER
 // ===============================
 
 function updateCartCount() {
-    let totalItems = 0;
-    cart.forEach(item => {
-        totalItems += item.quantity;
-    });
+
     const badge = document.getElementById("cart-count");
+
     if (badge) {
-        badge.textContent = totalItems;
+        badge.textContent = getItemCount();
     }
+
 }
+
 
 // ===============================
 // ADD PRODUCT
 // ===============================
 
 function addToCart(product) {
-    const existing = cart.find(item => item.id === product.id && item.size === product.size);
+    const existing = cart.find(item =>
+        item.id === product.id &&
+        item.size === product.size
+    );
     if (existing) {
         existing.quantity++;
     } else {
@@ -66,43 +77,59 @@ function addToCart(product) {
         cart.push(product);
     }
     saveCart();
-    updateCartCount();
-    displayCart();
-     // Automatically open basket
+    renderCart();
     openCart();
     const message = document.getElementById("cart-message");
     if (message) {
         message.textContent = "✓ Added to your bag";
     }
 }
-
 // ===============================
 // DISPLAY CART
 // ===============================
-
 function displayCart() {
+
     const cartItems = document.getElementById("cart-items");
     if (!cartItems) return;
     cartItems.innerHTML = "";
-    let total = 0;
     cart.forEach(item => {
-        total += item.price * item.quantity;
         cartItems.innerHTML += `
-            <div class="cart-item">
-                <img src="${item.image}" width="80"><p>${item.name}</p>
-                <div>
-                    
-                    <p>${item.size ? `Size: ${item.size}` : ""} &nbsp;
-                    Quantity: ${item.quantity} &nbsp; x &nbsp;
-                    £${item.price} &nbsp;&nbsp;
-                    Total: £${(item.price * item.quantity).toFixed(2)}</p><p></p>
+        <div class="cart-item">
+            <img src="${item.image}" width="80">
+            <div>
+                <h4>${item.name}</h4>
+                <p>
+                ${item.size ? `Size: ${item.size}` : ""}
+                </p>
+                <div class="quantity-controls">
+                    <button onclick="decreaseQuantity(${item.id}, '${item.size}')">
+                        -
+                    </button>
+                    <span>
+                        ${item.quantity}
+                    </span>
+                    <button onclick="increaseQuantity(${item.id}, '${item.size}')">
+                        +
+                    </button>
                 </div>
+                <p>
+                £${item.price} each
+                </p>
+                <p>
+                Total:
+                £${(item.price * item.quantity).toFixed(2)}
+                </p>
+                <button onclick="removeFromCart(${item.id}, '${item.size}')">
+                    Remove
+                </button>
             </div>
+        </div>
         `;
     });
     const totalElement = document.getElementById("cart-total");
     if (totalElement) {
-        totalElement.textContent = total.toFixed(2);
+        totalElement.textContent =
+        getCartTotal().toFixed(2);
     }
 }
 
@@ -122,4 +149,62 @@ function closeCart() {
     const overlay = document.querySelector("#cart-overlay");
     sidebar?.classList.remove("open");
     overlay?.classList.remove("show");
+}
+
+// ===============================
+// UTILITIES
+// ===============================
+
+function getItemCount() {
+    return cart.reduce((total, item) => total + item.quantity, 0);
+}
+
+function getCartTotal() {
+    return cart.reduce((total, item) => {
+        return total + (item.price * item.quantity);
+    }, 0);
+}
+
+
+
+
+// ===============================
+// QUANTITY CONTROLS
+// ===============================
+
+function increaseQuantity(id, size) {
+    const item = cart.find(item =>
+        item.id === id &&
+        item.size === size
+    );
+    if(item){
+        item.quantity++;
+        saveCart();
+        renderCart();
+    }
+}
+
+function decreaseQuantity(id, size) {
+    const item = cart.find(item =>
+        item.id === id &&
+        item.size === size
+    );
+    if(item){
+        item.quantity--;
+        if(item.quantity <= 0){
+            removeFromCart(id, size);
+            return;
+        }
+        saveCart();
+        renderCart();
+    }
+}
+
+
+function removeFromCart(id, size){
+    cart = cart.filter(item =>
+        !(item.id === id && item.size === size)
+    );
+    saveCart();
+    renderCart();
 }
