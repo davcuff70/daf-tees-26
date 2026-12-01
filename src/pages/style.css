@@ -390,10 +390,10 @@ h2 {
     width:400px;
     height:100vh;
     background:white;
-    transition:right 0.35s ease;
-    box-shadow:-5px 0 20px rgba(0,0,0,0.15);
+    display:flex;
+    flex-direction:column;
+    transition:right .5s ease;
     z-index:1000;
-    padding:25px;
 }
 
 #cart-overlay {
@@ -406,4 +406,21 @@ h2 {
 
 #cart-overlay.show {
     display:block;
+}
+
+.cart-header{
+    padding:25px;
+    border-bottom:1px solid #ddd;
+}
+
+#cart-items{
+    flex:1;
+    overflow-y:auto;
+    padding:20px;
+}
+
+.cart-footer{
+    padding:25px;
+    border-top:1px solid #ddd;
+    background:white;
 }
