@@ -95,33 +95,42 @@ function displayCart() {
     cart.forEach(item => {
         cartItems.innerHTML += `
         <div class="cart-item">
-            <img src="${item.image}" width="80">
-            <div>
-                <h4>${item.name}</h4>
-                <p>
-                ${item.size ? `Size: ${item.size}` : ""}
-                </p>
-                <div class="quantity-controls">
-                    <button onclick="decreaseQuantity(${item.id}, '${item.size}')">
-                        -
-                    </button>
-                    <span>
-                        ${item.quantity}
-                    </span>
-                    <button onclick="increaseQuantity(${item.id}, '${item.size}')">
-                        +
-                    </button>
-                </div>
-                <p>
-                £${item.price} each
-                </p>
-                <p>
-                Total:
+
+    <img src="${item.image}" class="cart-image">
+
+    <div class="cart-details">
+
+        <h4>${item.name}</h4>
+
+        <p>Size: ${item.size}</p>
+
+        <div class="quantity-controls">
+            <button onclick="decreaseQuantity(${item.id}, '${item.size}')">
+                -
+            </button>
+            <span>
+            ${item.quantity}
+            </span>
+            <button onclick="increaseQuantity(${item.id}, '${item.size}')">
+                +
+            </button>
+        </div>
+     </div>
+
+        <div class="price-row">
+
+            <span>£${item.price} each</span>
+
+            <strong>
                 £${(item.price * item.quantity).toFixed(2)}
-                </p>
-                <button onclick="removeFromCart(${item.id}, '${item.size}')">
-                    Remove
-                </button>
+            </strong>
+
+        </div>
+
+        <button class="remove-btn">
+            Remove
+        </button>
+
             </div>
         </div>
         `;
