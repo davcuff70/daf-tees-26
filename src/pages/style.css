@@ -415,13 +415,10 @@ h2 {
 
 
 #cart-items{
-    scrollbar-width:none;
+    flex:1;
+    overflow-y:auto;
+    padding:20px;
 }
-
-#cart-items::-webkit-scrollbar{
-    display:none;
-}
-
 .cart-footer{
     padding:25px;
     border-top:0px solid #ddd;
