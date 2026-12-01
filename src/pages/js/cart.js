@@ -92,9 +92,9 @@ function displayCart() {
                 <img src="${item.image}" width="80">
                 <div>
                     <h4>${item.name}</h4>
-                    ${item.size ? `<p>Size: ${item.size}</p>` : ""}
-                    <p>Quantity: ${item.quantity}</p>
-                    <p>£${item.price}</p>
+                    <p>${item.size ? `Size: ${item.size}` : ""}
+                    Quantity: ${item.quantity}
+                    £${item.price}</p>
                 </div>
             </div>
         `;
