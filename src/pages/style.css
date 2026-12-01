@@ -414,15 +414,13 @@ h2 {
 }
 
 
+#cart-items{
+    scrollbar-width:none;
+}
+
 #cart-items::-webkit-scrollbar{
-    width:6px;
+    display:none;
 }
-
-#cart-items::-webkit-scrollbar-thumb{
-    background:#ccc;
-    border-radius:10px;
-}
-
 
 .cart-footer{
     padding:25px;
