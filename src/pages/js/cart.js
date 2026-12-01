@@ -58,7 +58,7 @@ function updateCartCount() {
 // ===============================
 
 function addToCart(product) {
-    const existing = cart.find(item => item.id === product.id);
+    const existing = cart.find(item => item.id === product.id && item.size === product.size);
     if (existing) {
         existing.quantity++;
     } else {
@@ -70,7 +70,10 @@ function addToCart(product) {
     displayCart();
      // Automatically open basket
     openCart();
-
+    const message = document.getElementById("cart-message");
+    if (message) {
+        message.textContent = "✓ Added to your bag";
+    }
 }
 
 // ===============================
@@ -90,6 +93,7 @@ function displayCart() {
                 <div>
                     <h4>${item.name}</h4>
                     <p>£${item.price}</p>
+                    ${item.size ? `<p>Size: ${item.size}</p>` : ""}
                     <p>Quantity: ${item.quantity}</p>
                 </div>
             </div>
@@ -118,6 +122,3 @@ function closeCart() {
     sidebar?.classList.remove("open");
     overlay?.classList.remove("show");
 }
-
-document.getElementById("cart-message").textContent =
-"✓ Added to your bag";
