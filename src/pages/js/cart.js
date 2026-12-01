@@ -95,7 +95,7 @@ function displayCart() {
                     <p>${item.size ? `Size: ${item.size}` : ""} &nbsp;
                     Quantity: ${item.quantity} &nbsp; x &nbsp;
                     £${item.price} &nbsp;&nbsp;
-                    Total: £${(item.price * item.quantity).toFixed(2)}</p><br></br>
+                    Total: £${(item.price * item.quantity).toFixed(2)}</p><p></p>
                 </div>
             </div>
         `;
