@@ -89,13 +89,13 @@ function displayCart() {
         total += item.price * item.quantity;
         cartItems.innerHTML += `
             <div class="cart-item">
-                <img src="${item.image}" width="80">
+                <img src="${item.image}" width="80"><h4>${item.name}</h4>
                 <div>
-                    <h4>${item.name}</h4>
+                    
                     <p>${item.size ? `Size: ${item.size}` : ""} &nbsp;
                     Quantity: ${item.quantity} &nbsp;
-                    £${item.price} &nbsp;each &nbsp;
-                    Line total: £${(item.price * item.quantity).toFixed(2)}</p>
+                    £${item.price} &nbsp;each &nbsp;</p>
+                    <p>Total: £${(item.price * item.quantity).toFixed(2)}</p>
                 </div>
             </div>
         `;
