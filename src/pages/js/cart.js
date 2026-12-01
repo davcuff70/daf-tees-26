@@ -94,8 +94,8 @@ function displayCart() {
                     <h4>${item.name}</h4>
                     <p>${item.size ? `Size: ${item.size}` : ""} &nbsp; &nbsp; &nbsp;
                     Quantity: ${item.quantity} &nbsp; &nbsp; &nbsp;
-                    £${item.price} &nbsp;each
-                    Line Total: £${(item.price * item.quantity).toFixed(2)}</p>
+                    £${item.price} &nbsp;each<br></br>
+                    Subtotal: £${(item.price * item.quantity).toFixed(2)}</p>
                 </div>
             </div>
         `;
