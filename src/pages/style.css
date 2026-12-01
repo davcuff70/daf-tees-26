@@ -410,7 +410,7 @@ h2 {
 
 .cart-header{
     padding:25px;
-    border-bottom:1px solid #ddd;
+    border-bottom:0px solid #ddd;
 }
 
 #cart-items{
@@ -421,6 +421,6 @@ h2 {
 
 .cart-footer{
     padding:25px;
-    border-top:1px solid #ddd;
+    border-top:0px solid #ddd;
     background:white;
 }

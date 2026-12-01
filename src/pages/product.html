@@ -243,18 +243,21 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
 <!-- Slide-out Basket -->
   <div id="cart-sidebar">
-    <button id="close-cart">Continue Shopping</button>
-    <h2>Your Bag</h2>
+    <div class="cart-header">
+        <button id="close-cart">Continue Shopping</button>
+        <h2>Your Bag</h2>
+    </div>
     <div id="cart-items"></div>
     <div class="cart-footer">
-       <br></br>
-       <h3>Items Total: £<span id="cart-total">0.00</span></h3>
+        <h3>Basket Total: £<span id="cart-total">0.00</span></h3>
        <p>Postage and packaging will be calculated at checkout.</p>
-       <a href="basket.html">
-          Checkout
-       </a>
+        <a href="basket.html" class="checkout-btn">
+            View Basket
+        </a>
     </div>
   </div>
+
+
   <p id="cart-message"></p>
   <div id="cart-overlay"></div>
   <script src="js/cart.js"></script>
